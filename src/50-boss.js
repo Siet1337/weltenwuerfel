@@ -18,7 +18,7 @@ function tumble(from, face, t, turns, axis, out) { // dreht sich aus und zeigt a
 
 // ── Weltenwelle: Vom Aufschlag aus verwandelt sich der Boden ──
 const matG = matGround.uniforms; let waveR = 999;
-function setGround(a, b) { matG.tA.value = groundTex[a].a; matG.nA.value = groundTex[a].n; matG.tB.value = groundTex[b].a; matG.nB.value = groundTex[b].n; }
+function setGround(a, b) { for (const i of [a, b]) if (!groundTex[i]) bakeGround(i); matG.tA.value = groundTex[a].a; matG.nA.value = groundTex[a].n; matG.tB.value = groundTex[b].a; matG.nB.value = groundTex[b].n; }
 function startWave(w, x, z) { setGround(G.world, w); matG.uC.value.set(x, z); waveR = 0; G.prev = G.world; G.world = w; matG.uEdge.value.set(...WC[w]); G.wx = x; G.wz = z; Music.world(w); }
 function updWave(dt) { if (waveR < 90) { waveR += dt * (12 + waveR * 1.1); if (waveR >= 90) { waveR = 999; } } matG.uR.value = waveR; if (waveR < 90) for (const m of mobs) if (!m.elite && m.w !== G.world && !m.dead && Math.hypot(m.x - G.wx, m.z - G.wz) < waveR) kill(m, true); }
 

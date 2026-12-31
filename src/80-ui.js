@@ -144,10 +144,11 @@ $('bBoard').onclick = () => { G.sheet = true; openBoard(DICE[sel].n, 'menu'); };
 // ───────────────────────── Start ─────────────────────────
 if (TOUCH) document.body.classList.add('touch');
 window.onResized = resizeView; addEventListener('resize', resize);
+async function bakeRest() { for (let i = 0; i < 6; i++) { await new Promise(r => setTimeout(r, 160)); if (!groundTex[i]) bakeGround(i); } }
 async function boot() {
   const wait = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('700 60px "Grenze Gotisch"', '0123456789'), document.fonts.load('700 17px "Alegreya Sans"')]).catch(() => {}) : null; await Promise.race([wait, new Promise(r => setTimeout(r, 2500))]);
-  dec = new Decals(1100); sparks = new Sparks(Q.parts); beams = new Beams(420); digits = new Digits(260); buildBatches(); diceInit(); bakeNoise(); for (let i = 0; i < 6; i++) bakeGround(i); G.world = irnd(0, 5); setGround(G.world, G.world); matG.uR.value = 999; const gq = store.get('gfx', -1); if (gq >= 0) { Q.lock = true; Object.assign(Q, LEVELS[gq]); Q.level = gq; }
-  hud.init(); resize(); sel = open(sel) ? sel : 0; toMenu(); $('bStart').disabled = false; $('bStart').textContent = 'Spiel starten'; requestAnimationFrame(t => { lastT = t; frame(t); }); Online.ping().then(() => { if (Online.on) loadPoly('tex/'); });
+  dec = new Decals(1100); sparks = new Sparks(Q.parts); beams = new Beams(420); digits = new Digits(260); buildBatches(); diceInit(); bakeNoise(); G.world = irnd(0, 5); setGround(G.world, G.world); matG.uR.value = 999; const gq = store.get('gfx', -1); if (gq >= 0) { Q.lock = true; Object.assign(Q, LEVELS[gq]); Q.level = gq; }
+  hud.init(); resize(); sel = open(sel) ? sel : 0; toMenu(); $('bStart').disabled = false; $('bStart').textContent = 'Spiel starten'; requestAnimationFrame(t => { lastT = t; frame(t); }); await Promise.all([bakeRest(), Online.ping()]); if (Online.on) loadPoly('tex/');
 }
-boot().catch(e => { console.error(e); $('bStart').textContent = 'Start fehlgeschlagen'; $('dinfo').textContent = 'Dein Browser konnte die 3D-Grafik nicht starten. Aktualisiere ihn oder probiere Chrome.'; });
+boot().catch(e => { console.error(e); noStart(); });
 window.WW = { G, setGround, setLevel, LEVELS, bakeGround, loadPoly, H, IN, S: () => S, Q, mobs: () => mobs, boss: () => boss, ev: () => EV, update, genCards, rollD20, rolledMods, takeCard, keepDie, extraFor, newRun, startBoss, start, applyRoll, wStat, score, hazards: () => hazards, bullets: () => bullets, holes: () => holes, drops: () => drops, gems: () => gems, rollWorld, openLevel, openIntro, openEnd, gainXP, addWeapon, Music, groundTex };

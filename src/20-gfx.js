@@ -1,7 +1,8 @@
 // ───────────────────────── Grafik-Grundgerüst ─────────────────────────
 // Gerechnet wird durchgehend im linearen Farbraum, erst ganz am Ende folgen ACES und sRGB.
 const canvas = $('gl');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false });
+const noStart = () => { $('bStart').textContent = 'Start nicht möglich'; $('dinfo').textContent = 'Dieser Browser kann die 3D-Grafik nicht starten. Schalte die Hardwarebeschleunigung ein oder nimm eine aktuelle Version von Chrome.'; };
+let renderer; try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { noStart(); throw e; }
 renderer.autoClear = false;
 const GL = renderer.getContext(), GL2 = renderer.capabilities.isWebGL2;
 const HDR = GL2 && (GL.getExtension('EXT_color_buffer_float') || GL.getExtension('EXT_color_buffer_half_float'));
@@ -156,8 +157,8 @@ vec4 C(vec2 p,out float rough){float n=fbm(p,32.),m=M(p);vec3 c;float e=0.;rough
     vec2 g=mod(p,2.)-1.,i=floor(p/2.);if(h1(i,16.)>.5)g.x=-g.x;float l=min(abs(length(g-vec2(1.))-1.),abs(length(g+vec2(1.))-1.));
     float on=step(.62,h1(floor(p/4.),8.));float t=(1.-smoothstep(.015,.045,l))*on;c=mix(c,vec3(.10,.75,.85),t*.8);e=max(e,t*.45);
     vec2 b=abs(mod(p+4.,8.)-4.);float lx=1.-smoothstep(.04,.09,b.x),ly=1.-smoothstep(.04,.09,b.y);c+=vec3(1.,.12,.55)*exp(-b.x*5.)*.16+vec3(.08,.75,1.)*exp(-b.y*5.)*.13;c=mix(c,vec3(1.,.20,.62),lx);c=mix(c,vec3(.15,.90,1.),ly);e=max(e,max(lx,ly)*.9);}
-  else if(W==3){vec4 v=vor(p*.5+.18*(n-.5),16.);float w=.045+.12*smoothstep(.45,.7,m);float lava=1.-smoothstep(w*.4,w,v.y),pool=smoothstep(.62,.68,m);lava=max(lava,pool);
-    c=mix(vec3(.13,.095,.095),vec3(.30,.205,.18),h1(v.zw,16.)*.6+n*.5);if(uPH>.5)c=ph;c=mix(c,vec3(.45,.10,.03),(1.-smoothstep(w,w+.22,v.y))*.6);
+  else if(W==3){vec4 v=vor(p*.5+.18*(n-.5),16.);float w=.045+.12*smoothstep(.45,.7,m);float lava=1.-smoothstep(w*.4,w,v.y),pool=smoothstep(.655,.70,m);lava=max(lava,pool);
+    c=mix(vec3(.13,.095,.095),vec3(.30,.205,.18),h1(v.zw,16.)*.6+n*.5);if(uPH>.5)c=mix(vec3(dot(ph,vec3(.33))),ph,.45)*vec3(.95,.80,.78);c=mix(c,vec3(.45,.10,.03),(1.-smoothstep(w,w+.22,v.y))*.6);
     vec3 hot=mix(vec3(.95,.20,.03),vec3(1.,.66,.18),smoothstep(.40,.75,fbm(p*1.5,48.)));c=mix(c,hot,lava);e=lava;rough=mix(rough,.6,lava);}
   else if(W==4){c=mix(vec3(.46,.55,.66),vec3(.70,.78,.86),n*1.1);if(uPH>.5)c=ph*(.75+.4*n);float ice=smoothstep(.49,.53,m);c=mix(c,vec3(.17,.36,.52)*(.7+.7*n),ice*.9);rough=mix(rough,.13,ice);
     vec4 v=vor(p*.5+.3*(n-.5),16.);float cr=(1.-smoothstep(.008,.03,v.y))*ice;c=mix(c,vec3(.80,.95,1.),cr*.8);rough=mix(rough,.6,cr);vec4 s=vor(p*2.,64.);float sp=(1.-smoothstep(.02,.05,s.x))*step(.85,h1(s.zw,64.))*(1.-ice);e=max(e,sp*.6);c=mix(c,vec3(1.),sp);}
@@ -179,8 +180,8 @@ const tileRT = s => { const rt = new THREE.WebGLRenderTarget(s, s, { wrapS: THRE
 
 // Poly Haven (CC0): je Welt eine Bodentextur, `rep` = Kantenlänge einer Kachel in Spielmetern, `g` = Helligkeit
 const POLY = [
-  { id: 'cobblestone_floor_08', rep: 8, g: [1.0, .95, .90] }, { id: 'forrest_ground_01', rep: 8, g: [1.0, 1.05, .95] }, { id: 'asphalt_02', rep: 8, g: [1, 1, 1] },
-  { id: 'burned_ground_01', rep: 8, g: [1.05, .85, .80] }, { id: 'snow_02', rep: 8, g: [.80, .88, .96] }, { id: 'moon_01', rep: 8, g: [1, 1, 1] }
+  { id: 'cobblestone_floor_08', rep: 8, g: [.80, .77, .75] }, { id: 'forrest_ground_01', rep: 8, g: [1.0, 1.05, .95] }, { id: 'asphalt_02', rep: 8, g: [1, 1, 1] },
+  { id: 'burned_ground_01', rep: 32 / 6, g: [1, .92, .90] }, { id: 'snow_02', rep: 8, g: [1.12, 1.2, 1.3] }, { id: 'moon_01', rep: 8, g: [1, 1, 1] }
 ];
 const groundTex = [], groundRT = []; let bakeMat = null, white = null;
 function bakeGround(i, src) {
